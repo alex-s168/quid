@@ -1,14 +1,17 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(not(feature = "stable"), feature(thread_local))]
 
-use core::{cell::Cell, sync::atomic::{AtomicU64, Ordering}};
+use core::{
+    cell::Cell,
+    sync::atomic::{AtomicU64, Ordering},
+};
 
 #[cfg(feature = "std")]
 use nostd::fmt;
 
 pub type UidTy = u64;
 
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct UID(UidTy);
 
 #[cfg(feature = "std")]
@@ -98,11 +101,7 @@ mod tests {
 
                 let mut shared = ids_clone.lock().unwrap();
                 for id in local_ids {
-                    assert!(
-                        shared.insert(id.clone()),
-                        "Duplicate UID found: {}",
-                        id
-                    );
+                    assert!(shared.insert(id.clone()), "Duplicate UID found: {}", id);
                 }
             });
             handles.push(handle);
